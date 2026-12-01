@@ -3,7 +3,7 @@
     python src/build.py [path-to-rcc.exe]
 
 Writes build/<variant>/ (readable folder theme, usable directly by pointing
-qBittorrent at its config.json) and dist/Noorjahan <Variant>.qbtheme.
+qBittorrent at its config.json) and dist/Noorjahan <Variant>-<VERSION>.qbtheme.
 """
 import json, re, shutil, string, subprocess, sys
 from pathlib import Path
@@ -19,6 +19,10 @@ if os.environ.get("NOORJAHAN_NOFIT"):
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
+
+# Release version. Since 1.3.2 it is part of every theme file name
+# ("Noorjahan Dark Compact-1.3.2.qbtheme"), so Options always shows which build is in use.
+VERSION = "1.3.2"
 
 LIGHT = dict(
     variant="Light", bodyWeight="500",
@@ -251,6 +255,10 @@ COMPACT_FIX = {
     # Language label is held to the width of "Color scheme:" so the three combos
     # share one edge; at 9pt that label is 8px narrower
     "OptionsDialog #labelLanguage": {"min-width": "89px"},
+    # Add Torrent: one label column, as wide as "Content layout:" at 9pt
+    "AddNewTorrentDialog #labelCategory, AddNewTorrentDialog #tagsLabel, AddNewTorrentDialog #contentLayoutLabel, "
+    "AddNewTorrentDialog #labelSize, AddNewTorrentDialog #labelDate, AddNewTorrentDialog #labelInfohash1, "
+    "AddNewTorrentDialog #labelInfohash2, AddNewTorrentDialog #labelComment": {"min-width": "93px"},
     # Advanced: the row height is the hidden header's section size (44 -> 36);
     # Qt puts editors 4px below the row line: 4 + 2 + 24px field + 6 = 36
     "AdvancedSettings QHeaderView": {"qproperty-defaultSectionSize": "36", "qproperty-minimumSectionSize": "36"},
@@ -406,7 +414,7 @@ def build(t, rcc, compact=False):
     qrc += ["</qresource>", "</RCC>"]
     (out / "theme.qrc").write_text("\n".join(qrc) + "\n", encoding="utf-8")
 
-    dist = ROOT / "dist" / f"Noorjahan {t['variant']}.qbtheme"
+    dist = ROOT / "dist" / f"Noorjahan {t['variant']}-{VERSION}.qbtheme"
     dist.parent.mkdir(exist_ok=True)
     subprocess.run([rcc, "--binary", "--compress-algo", "zlib", "-o", str(dist), "theme.qrc"],
                    cwd=out, check=True)

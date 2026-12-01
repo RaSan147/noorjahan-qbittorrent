@@ -9,7 +9,7 @@ Light and Dark · Regular and Compact · a matching Web UI
 
 <br>
 
-[![Version](https://img.shields.io/badge/version-1.3.1-1D786B?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.2-1D786B?style=flat-square)](CHANGELOG.md)
 [![qBittorrent](https://img.shields.io/badge/qBittorrent-4.6%2B-55514C?style=flat-square)](https://www.qbittorrent.org)
 [![Web UI](https://img.shields.io/badge/Web%20UI-5.2%2B-55514C?style=flat-square)](https://noorjahan.hamim2964.workers.dev/#webui)
 [![License](https://img.shields.io/badge/license-GPL--2.0-55514C?style=flat-square)](LICENSE)
@@ -76,13 +76,15 @@ Everything is free on the **[website](https://noorjahan.hamim2964.workers.dev/#d
 
 ### <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/headings/desktop-dark.svg"><img src=".github/assets/headings/desktop-light.svg" alt="Desktop · Windows 10 &amp; 11" height="24"></picture>
 
-**The easy way.** Download `Noorjahan-Setup.zip`, extract it and run **`Install Noorjahan.cmd`**. It installs all four themes and the [Inter](https://rsms.me/inter/) font for your user (no admin needed), backs up `qBittorrent.ini`, and can switch the theme on for you.
+**The easy way.** Download `Noorjahan-Setup.zip`, extract it and run **`Install Noorjahan.cmd`**. It installs all four themes and the [Inter](https://rsms.me/inter/) font for your user (no admin needed), backs up `qBittorrent.ini`, and can switch the theme on for you. Run it again for a new release: it offers to update the Noorjahan theme you already use and moves older theme files into an `Older Noorjahan versions` folder (nothing is deleted).
+
+Every theme file carries its version, for example `Noorjahan Dark Compact-1.3.2.qbtheme`, so **Tools › Options › Behavior** always shows which build you are on.
 
 <details>
 <summary><b>By hand</b></summary>
 <br>
 
-1. Download one `.qbtheme` (Light, Dark, Light Compact or Dark Compact) and keep it somewhere permanent, such as `%APPDATA%\qBittorrent\themes`.
+1. Download one `.qbtheme` (Light, Dark, Light Compact or Dark Compact, for example `Noorjahan-Dark-Compact-1.3.2.qbtheme`) and keep it somewhere permanent, such as `%APPDATA%\qBittorrent\themes`.
 2. In **Tools › Options › Behavior**, tick **Use custom UI theme** and pick the file.
 3. On the same page, set **Style** to **`windows11`** (`windowsvista` on Windows 10), then restart qBittorrent. The Style option arrived in qBittorrent 5.0.1; on older versions skip this step.
 
@@ -98,6 +100,8 @@ The theme works without Inter and falls back to Segoe UI. Inter gives the exact 
 1. Download `Noorjahan-WebUI.zip` and extract it.
 2. In **Tools › Options › Web UI**, tick **Use alternative WebUI** and pick the `Noorjahan-WebUI` folder.
 3. Hard-refresh the page (`Ctrl+F5`).
+
+To add torrents, drop `.torrent` files (one or many), magnet links or torrent URLs anywhere on the page. One file opens the Add Torrent dialog; several ask whether to add them all or review each one. Hold **Shift** while dropping to add them straight away with your default settings.
 
 <details>
 <summary><b>Updating the Web UI</b></summary>
@@ -121,7 +125,7 @@ bash update-webui.sh
 
 Options: `-Path` / `--path` to name the folder, `-Check` / `--check` to only look, `-Yes` / `--yes` to skip the question, `-KeepBackups` / `--keep-backups` (default 3).
 
-The desktop `.qbtheme` can't be swapped while qBittorrent runs, so it has no in-app notice: download the new file and restart qBittorrent.
+The desktop `.qbtheme` can't be swapped while qBittorrent runs, so it has no in-app notice: run the new `Noorjahan-Setup.zip` (or pick the new file in Options) and restart qBittorrent.
 
 </details>
 
@@ -129,13 +133,15 @@ The desktop `.qbtheme` can't be swapped while qBittorrent runs, so it has no in-
 <summary><b>Direct download links</b></summary>
 <br>
 
-Release files keep the same names every time, so the newest one is always at:
+The setup, the Web UI and the updater scripts keep the same names every time, so the newest one is always at:
 
 ```
 https://github.com/chiefhamim/noorjahan-qbittorrent/releases/latest/download/<file name>
 ```
 
-`Noorjahan-Setup.zip` · `Noorjahan-Light.qbtheme` · `Noorjahan-Dark.qbtheme` · `Noorjahan-Light-Compact.qbtheme` · `Noorjahan-Dark-Compact.qbtheme` · `Noorjahan-WebUI.zip`
+`Noorjahan-Setup.zip` · `Noorjahan-WebUI.zip` · `update-webui.ps1` · `update-webui.sh` · `SHA256SUMS.txt`
+
+From 1.3.2 the theme files carry their version (`Noorjahan-Light-1.3.2.qbtheme`, `Noorjahan-Dark-1.3.2.qbtheme`, `Noorjahan-Light-Compact-1.3.2.qbtheme`, `Noorjahan-Dark-Compact-1.3.2.qbtheme`), so take them from the [latest release](https://github.com/chiefhamim/noorjahan-qbittorrent/releases/latest) or the [website](https://noorjahan.hamim2964.workers.dev/#download).
 
 </details>
 
@@ -170,7 +176,7 @@ The repo holds the theme source (`src/`), the Windows installer (`setup/`) and t
 python src/build.py <path-to-rcc.exe>
 ```
 
-This writes `build/light`, `build/dark`, `build/light-compact`, `build/dark-compact` and the four bundles in `dist/`.
+This writes `build/light`, `build/dark`, `build/light-compact`, `build/dark-compact` and the four bundles in `dist/`, named with the `VERSION` set in `src/build.py` (`Noorjahan Light-1.3.2.qbtheme` and so on).
 
 </details>
 

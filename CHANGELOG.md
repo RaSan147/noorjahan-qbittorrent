@@ -3,6 +3,28 @@
 All notable changes to Noorjahan for qBittorrent are documented here.
 Download the latest release at [noorjahan.hamim2964.workers.dev](https://noorjahan.hamim2964.workers.dev/#download).
 
+## 1.3.2
+- **New in the Web UI: drag and drop to add torrents.** Requested by [@sunilnc](https://github.com/sunilnc) in [#11](https://github.com/chiefhamim/noorjahan-qbittorrent/issues/11). Drag `.torrent` files anywhere onto the page (list, sidebar, toolbar or status bar) and a full-window drop zone shows what will happen.
+  - One file opens the Add Torrent dialog, filled in, so you can pick the category and save path.
+  - Several files ask once: **Add all** with your default settings, or **Review each** in its own dialog.
+  - Hold **Shift** while dropping to add everything straight away.
+  - Magnet links, torrent URLs and info hashes dropped as text open the Add Torrent dialog.
+  - Anything that isn't a torrent (folders, other files, broken `.torrent` files) is skipped and named in a short notice; the good files are still added. Before, one bad file in a drop stopped all of them with an error.
+- **Web UI update notice, redesigned.** A frosted card in the bottom-right corner with an icon, the new version, **What's new**, **Not now** and **Stop checking**. It fades in and out and respects *reduce motion*.
+- **Web UI Add Torrent file list:**
+  - Columns can be resized and dragged into a new order. Name always fills the space that's left, and widths and order are remembered.
+  - Fixed: with **Use virtual list** turned on (Web UI options), file rows didn't line up with the column headers and the priority drop-downs overlapped. This was already in 1.3.1.
+- **Desktop Add Torrent dialog (magnet links and `.torrent` files), tidied:**
+  - The labels on the right (Category, Tags, Content layout, Size, Date, Info hash, Comment) now share one column.
+  - Even gaps between the two halves of the dialog and under **Save at**.
+  - The file filter is the same height as the other fields.
+  - **OK** and **Cancel** are the same width.
+  - The *Retrieving metadata* bar is a rounded pill in the theme's colours.
+  - The change is limited to this dialog: every other window is byte for byte the same as 1.3.1.
+- **Theme files now carry their version:** `Noorjahan Dark Compact-1.3.2.qbtheme` and so on, so **Tools › Options › Behavior** shows which build you use. On GitHub and the website they are `Noorjahan-Dark-Compact-1.3.2.qbtheme` etc.
+  - `Noorjahan-Setup.zip`, `Noorjahan-WebUI.zip` and the updater scripts keep their names.
+  - **Setup** sees which Noorjahan theme you use and updates it to the new version with one key (**Enter**), or lets you switch. Older Noorjahan theme files move into `Older Noorjahan versions` next to the new ones. Nothing is deleted, and the file qBittorrent is set to use is never moved.
+
 ## 1.3.1
 - **Fixed an empty menu bar in the Compact themes on PCs without the Inter font** (the theme installed by hand rather than with `Noorjahan-Setup.zip`). Segoe UI made the menu items 1 px taller than the Compact bar allows, so Qt folded the whole File…Help row into its hidden overflow. The items now have room to spare at 100–150 % scaling, with or without Inter; with Inter the bar looks exactly as before, and an opened menu sits about 3 px closer to its button.
 - The regular themes are unchanged. Web UI: version stamp only (`1.3.1`).
