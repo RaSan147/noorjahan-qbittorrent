@@ -1,0 +1,100 @@
+name: Build and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Optional release version; blank uses src/build.py VERSION
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Qt resource compiler
+        run: python -m pip install PySide6-Essentials
+
+      - name: Resolve release version
+        id: version
+        shell: bash
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION="$(python -c 'import re; from pathlib import Path; text = Path("src/build.py").read_text(); match = re.search(r"^VERSION = \"([^\"]+)\"", text, re.M); print(match.group(1) if match else "")')"
+          if [[ -z "$VERSION" ]]; then
+            echo "Could not read VERSION from src/build.py" >&2
+            exit 1
+          fi
+          if [[ -n "$REQUESTED_VERSION" && "$REQUESTED_VERSION" != "$VERSION" && "$REQUESTED_VERSION" != "v$VERSION" ]]; then
+            echo "Requested version $REQUESTED_VERSION must match src/build.py VERSION ($VERSION)" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build theme bundles
+        run: |
+          RCC="$(python -c 'from pathlib import Path; from PySide6.QtCore import QLibraryInfo; print(Path(QLibraryInfo.path(QLibraryInfo.LibraryPath.LibraryExecutablesPath)) / "rcc")')"
+          test -x "$RCC"
+          python src/build.py "$RCC"
+          for bundle in dist/*.qbtheme; do
+            mv "$bundle" "${bundle// /-}"
+          done
+
+      - name: Verify and checksum release assets
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          expected = {
+              f"Noorjahan-{variant}-{version}.qbtheme"
+              for variant in ("Light", "Dark", "Light-Compact", "Dark-Compact")
+          }
+          actual = {path.name for path in Path("dist").glob("*.qbtheme")}
+          if actual != expected:
+              raise SystemExit(f"Unexpected theme bundles; expected {sorted(expected)}, got {sorted(actual)}")
+          PY
+          (cd dist && sha256sum *.qbtheme > SHA256SUMS.txt)
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: noorjahan-themes
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: noorjahan-themes
+          path: dist
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
