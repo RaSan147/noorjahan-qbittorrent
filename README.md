@@ -178,6 +178,8 @@ python src/build.py <path-to-rcc.exe>
 
 This writes `build/light`, `build/dark`, `build/light-compact`, `build/dark-compact` and the four bundles in `dist/`, named with the `VERSION` set in `src/build.py` (`Noorjahan Light-1.3.2.qbtheme` and so on).
 
+To build and publish from GitHub Actions, run **Build and release** from the Actions tab. Leave the optional version blank to use `VERSION` from `src/build.py`, or enter that same version; the run builds the four theme bundles and publishes a `v<VERSION>` release with `SHA256SUMS.txt`.
+
 </details>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/headings/credits-dark.svg"><img src=".github/assets/headings/credits-light.svg" alt="Credits &amp; License" height="31"></picture>
